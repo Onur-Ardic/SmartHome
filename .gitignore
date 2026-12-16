@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.expo/
+dist/
+.env
+.env.local
+.venv/
+__pycache__/
+.pytest_cache/
+*.sqlite*
+*.tsbuildinfo
+google-services.json
+*.p8
+*.jks

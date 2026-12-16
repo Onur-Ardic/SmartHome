@@ -1,0 +1,17 @@
+{
+  "name": "smarthome-energy-ai",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/mobile",
+    "packages/*"
+  ],
+  "scripts": {
+    "web": "npm run dev -w @home/web",
+    "mobile": "npm start -w @home/mobile",
+    "build:web": "npm run build -w @home/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:client": "node --experimental-strip-types --test packages/shared-types/client.test.mjs",
+    "test:platforms": "node --experimental-strip-types --test tests/platforms.mjs"
+  }
+}

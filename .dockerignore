@@ -1,0 +1,9 @@
+.git
+.env*
+**/.env*
+**/node_modules
+**/.next
+**/.expo
+**/__pycache__
+.venv
+**/google-services.json
