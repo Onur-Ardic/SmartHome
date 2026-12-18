@@ -31,20 +31,25 @@ pipeline {
                         exit 1
                     fi
 
-                    set -a
-                    . "$PROD_ENV_FILE"
-                    set +a
+                    get_env_val() {
+                        local key="$1"
+                        { grep -E "^[[:space:]]*${key}=" "$PROD_ENV_FILE" || true; } | tail -n 1 | cut -d '=' -f 2- | tr -d '\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//; s/^"//; s/"$//'
+                    }
+
+                    DATABASE_URL="$(get_env_val DATABASE_URL)"
+                    JWT_SECRET="$(get_env_val JWT_SECRET)"
+                    WEB_ORIGIN="$(get_env_val WEB_ORIGIN)"
 
                     case "${DATABASE_URL:-}" in
                         postgresql+psycopg://*) ;;
                         *)
-                            echo "ERROR: DATABASE_URL 'postgresql+psycopg://' ile baslamalidir."
+                            echo "ERROR: DATABASE_URL 'postgresql+psycopg://' ile baslamalidir. Su anki deger: '${DATABASE_URL:-}'"
                             exit 1
                             ;;
                     esac
 
-                    if [ -z "${JWT_SECRET:-}" ] || [ "${#JWT_SECRET}" -lt 32 ]; then
-                        echo "ERROR: JWT_SECRET en az 32 karakter olmalidir."
+                    if [ -z "${JWT_SECRET:-}" ] || [ "${#JWT_SECRET}" -lt 32 ] || [[ "$JWT_SECRET" == \<* ]] || [[ "$JWT_SECRET" == replace-* ]]; then
+                        echo "ERROR: JWT_SECRET gecersiz veya ornek deger birakilmis (en az 32 karakter gercek deger olmalidir)."
                         exit 1
                     fi
 
@@ -80,11 +85,9 @@ pipeline {
             steps {
                 sh '''#!/usr/bin/env bash
                     set -euo pipefail
-                    set -a
-                    . "$PROD_ENV_FILE"
-                    set +a
+                    WEB_PORT="$(grep -E '^[[:space:]]*PORT=' "$PROD_ENV_FILE" | tail -n 1 | cut -d '=' -f 2- | tr -d '\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' || true)"
+                    WEB_PORT="${WEB_PORT:-3000}"
 
-                    WEB_PORT="${PORT:-3000}"
                     docker compose -f compose.prod.yaml --env-file "$PROD_ENV_FILE" config --quiet
                     docker compose -f compose.prod.yaml --env-file "$PROD_ENV_FILE" up -d --no-build --wait --wait-timeout 120
                     curl -fsS --max-time 10 "http://127.0.0.1:${WEB_PORT}/" -o /dev/null
@@ -99,7 +102,7 @@ pipeline {
 
     post {
         failure {
-            sh 'docker compose -f compose.prod.yaml logs --tail=80 || true'
+            sh 'RELEASE="${RELEASE:-none}" docker compose -f compose.prod.yaml logs --tail=80 || true'
         }
         always {
             sh '''#!/usr/bin/env bash
