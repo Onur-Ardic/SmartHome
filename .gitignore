@@ -12,3 +12,5 @@ __pycache__/
 google-services.json
 *.p8
 *.jks
+
+/deploy/api.env

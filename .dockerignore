@@ -7,3 +7,10 @@
 **/__pycache__
 .venv
 **/google-services.json
+**/*.sqlite*
+**/*.pem
+**/*.key
+**/*.jks
+**/*.p8
+**/.aws
+**/api.env
