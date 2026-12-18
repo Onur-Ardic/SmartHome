@@ -1,0 +1,32 @@
+name: smarthome-prod
+services:
+  api:
+    image: smarthome-api:${RELEASE:?set RELEASE to the deployed image tag}
+    network_mode: host
+    env_file: /etc/smarthome/api.env
+    environment:
+      COOKIE_SECURE: 'true'
+    command: [uvicorn, "apps.api.main:app", --host, 127.0.0.1, --port, '8000']
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=4).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+  web:
+    image: smarthome-web:${RELEASE:?set RELEASE to the deployed image tag}
+    network_mode: host
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      HOSTNAME: 127.0.0.1
+      PORT: '3000'
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s

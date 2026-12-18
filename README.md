@@ -91,6 +91,10 @@ Ardından `npm run mobile` komutunu çalıştırın. Expo terminalinde Android e
 
 Web ve mobil geliştirme sunucularını açık oldukları terminallerde `Ctrl+C` ile, API ve veritabanını ise `docker compose down` ile durdurun. Veriler `energy-db` biriminde saklanır. Sonraki kullanımda `docker compose up -d` ve `npm run web` yeterlidir.
 
+## Ubuntu sunucuda canlı yayın
+
+Web ve API’yi Jenkins ve Docker ile sunucudaki PostgreSQL’e bağlamak için [canlı kurulum rehberini](docs/deployment.md) izleyin. Canlı ortam `compose.prod.yaml`, yerel geliştirme ise `compose.yaml` kullanır.
+
 ## Ek belgeler
 
 - [Mimari ve veri yapısı](docs/architecture.md)

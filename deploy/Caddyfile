@@ -1,0 +1,4 @@
+# Ubuntu ana makinesinde; alan adını kendi DNS kaydınızla değiştirin.
+ev.example.org {
+    reverse_proxy 127.0.0.1:3000
+}
