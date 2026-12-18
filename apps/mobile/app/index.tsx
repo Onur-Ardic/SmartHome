@@ -438,7 +438,7 @@ export default function Dashboard() {
                       <Text>
                         {r.forecast
                           ? `${r.forecast.quantity} ${r.unit} · ${money(r.forecast.bill)} · ${r.forecast.model}`
-                          : `${r.count} kayıt · Tahmin için en az 6 ay gerekir.`}
+                          : `${r.count} kayıt · Tahmin için en az 2 ay gerekir.`}
                       </Text>
                       {r.alert && <Text style={s.error}>{r.alert}</Text>}
                       <Text style={s.sub}>

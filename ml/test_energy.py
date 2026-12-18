@@ -11,7 +11,8 @@ class ModelTest(unittest.TestCase):
         r=analyze(rows,date(2025,7,1))['resources'][1]; self.assertIsNone(r['change_pct']); self.assertAlmostEqual(r['forecast']['bill'],160,places=1); self.assertEqual(len(r['metrics']),2)
     def test_sparse_periods_and_change(self):
         rows=[dict(id=i,kind='gas',period=f'2025-{i:02}-01',quantity=i*20,bill=None) for i in [1,3,4]]
-        a=analyze(rows[:2])['resources'][1]; self.assertIsNone(a['previous']); self.assertIsNone(a['forecast'])
+        single=analyze(rows[:1])['resources'][1]; self.assertIsNone(single['forecast'])
+        a=analyze(rows[:2])['resources'][1]; self.assertIsNone(a['previous']); self.assertIsNotNone(a['forecast']); self.assertEqual(a['metrics'][0]['test_months'],1)
         b=analyze(rows)['resources'][1]; self.assertEqual(b['change_pct'],33.3); self.assertTrue(b['tip'])
     def test_constant_baseline_rule(self):
         from ml.energy import high_usage_alert

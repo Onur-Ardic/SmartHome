@@ -39,7 +39,7 @@ def forecast(history, months, y, target):
 
     start = months[0].year * 12 + months[0].month
     x = features(months, start)
-    cut = len(y) - min(3, len(y) // 3)
+    cut = len(y) - max(1, min(3, len(y) // 3))
     candidates = {
         'Linear Regression': LinearRegression(),
         'Random Forest': RandomForestRegressor(n_estimators=64, random_state=42),
@@ -87,7 +87,7 @@ def analyze(rows, today=None):
         resource['alert'] = high_usage_alert(y)
         if resource['alert'] or (resource['change_pct'] or 0) > 5:
             resource['tip'] = TIPS[kind]
-        if len(y) >= 6:
+        if len(y) >= 2:
             resource['forecast'], resource['metrics'] = forecast(history, months, y, target)
 
     bills = [r['forecast']['bill'] for r in resources if r['forecast'] and r['forecast']['bill'] is not None]

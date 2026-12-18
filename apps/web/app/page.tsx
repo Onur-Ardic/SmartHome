@@ -661,7 +661,7 @@ export default function Page() {
                       ))}
                     </>
                   ) : (
-                    <p>Tahmin için en az 6 aylık kayıt gerekir.</p>
+                    <p>Tahmin için en az 2 aylık kayıt gerekir.</p>
                   )}
                   {r.alert && <p className="error">{r.alert}</p>}
                   <p>
