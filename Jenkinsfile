@@ -33,7 +33,7 @@ pipeline {
 
                     get_env_val() {
                         local key="$1"
-                        { grep -E "^[[:space:]]*${key}=" "$PROD_ENV_FILE" || true; } | tail -n 1 | cut -d '=' -f 2- | tr -d '\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//; s/^"//; s/"$//'
+                        { grep -E "^[[:space:]]*${key}=" "$PROD_ENV_FILE" || true; } | tail -n 1 | cut -d '=' -f 2- | tr -d '\\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//; s/^"//; s/"$//'
                     }
 
                     DATABASE_URL="$(get_env_val DATABASE_URL)"
@@ -48,10 +48,16 @@ pipeline {
                             ;;
                     esac
 
-                    if [ -z "${JWT_SECRET:-}" ] || [ "${#JWT_SECRET}" -lt 32 ] || [[ "$JWT_SECRET" == \<* ]] || [[ "$JWT_SECRET" == replace-* ]]; then
-                        echo "ERROR: JWT_SECRET gecersiz veya ornek deger birakilmis (en az 32 karakter gercek deger olmalidir)."
+                    if [ -z "${JWT_SECRET:-}" ] || [ "${#JWT_SECRET}" -lt 32 ]; then
+                        echo "ERROR: JWT_SECRET gecersiz veya eksik (en az 32 karakter olmalidir)."
                         exit 1
                     fi
+                    case "$JWT_SECRET" in
+                        '<'*|replace-*)
+                            echo "ERROR: JWT_SECRET yerine gercek bir deger yazilmalidir."
+                            exit 1
+                            ;;
+                    esac
 
                     if [ -z "${WEB_ORIGIN:-}" ]; then
                         echo "ERROR: WEB_ORIGIN tanimli degil (ornek: https://alanadiniz.com veya http://SUNUCU_IP:3000)."
@@ -85,7 +91,7 @@ pipeline {
             steps {
                 sh '''#!/usr/bin/env bash
                     set -euo pipefail
-                    WEB_PORT="$(grep -E '^[[:space:]]*PORT=' "$PROD_ENV_FILE" | tail -n 1 | cut -d '=' -f 2- | tr -d '\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' || true)"
+                    WEB_PORT="$(grep -E '^[[:space:]]*PORT=' "$PROD_ENV_FILE" | tail -n 1 | cut -d '=' -f 2- | tr -d '\\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' || true)"
                     WEB_PORT="${WEB_PORT:-3000}"
 
                     docker compose -f compose.prod.yaml --env-file "$PROD_ENV_FILE" config --quiet
