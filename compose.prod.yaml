@@ -1,48 +1,11 @@
-<<<<<<< HEAD
-services:
-  api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-    network_mode: host
-    env_file:
-      - /opt/smarthome/.env
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json')"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-      start_period: 10s
-
-  web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-      args:
-        API_INTERNAL_URL: ${API_INTERNAL_URL:-http://127.0.0.1:8000}
-    network_mode: host
-    env_file:
-      - /opt/smarthome/.env
-    depends_on:
-      api:
-        condition: service_healthy
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000)).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-      start_period: 10s
-=======
 name: smarthome-prod
 services:
   api:
     image: smarthome-api:${RELEASE:?set RELEASE to the deployed image tag}
     network_mode: host
-    env_file: /etc/smarthome/api.env
+    env_file: /opt/smarthome/.env
     environment:
-      COOKIE_SECURE: 'true'
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
     command: [uvicorn, "apps.api.main:app", --host, 127.0.0.1, --port, '8000']
     restart: unless-stopped
     healthcheck:
@@ -54,17 +17,17 @@ services:
   web:
     image: smarthome-web:${RELEASE:?set RELEASE to the deployed image tag}
     network_mode: host
+    env_file: /opt/smarthome/.env
     depends_on:
       api:
         condition: service_healthy
     environment:
-      HOSTNAME: 127.0.0.1
-      PORT: '3000'
+      HOSTNAME: ${HOSTNAME:-0.0.0.0}
+      PORT: ${PORT:-3000}
     restart: unless-stopped
     healthcheck:
-      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"]
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 6
       start_period: 15s
->>>>>>> 136fb26ad7335a4c386bef4d8f5fc5d8b9454d30
