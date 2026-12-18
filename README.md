@@ -10,7 +10,29 @@ Analiz her ev ve kaynak için ayrı yapılır. Örneğin bir ev için en az alt�
 
 ## Yerel kurulum ve çalıştırma
 
-Node.js 22 (22.13 veya üzeri), npm ve Compose eklentisiyle birlikte çalışan bir Docker kurulumu gerekir. Aşağıdaki komutları projenin ana dizininde (`compose.yaml` dosyasının bulunduğu klasörde) çalıştırın. Docker, API’yi ve PostgreSQL’i çalıştırır; ayrıca Python veya PostgreSQL kurmanız gerekmez.
+Tüm komutları projenin ana dizininde (`compose.yaml` dosyasının bulunduğu klasörde) çalıştırın. Backend için iki kurulum seçeneğinden birini kullanın. Web ve mobil uygulamalar için ayrıca Node.js 22 (22.13 veya üzeri) ve npm gerekir.
+
+### Docker olmadan: Python ve SQLite ile yerel demo
+
+macOS’ta Python 3.12 kurulu değilse `brew install python@3.12` komutuyla kurun. İlk kurulumda sanal ortam oluşturun, API bağımlılıklarını yükleyin ve oturum anahtarını kaydedin:
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r apps/api/requirements.txt
+printf 'JWT_SECRET=%s\n' "$(openssl rand -hex 32)" > .venv/backend.env
+```
+
+Backend’i her başlatışınızda proje dizininde şu komutu çalıştırın:
+
+```sh
+DATABASE_URL=sqlite:///./smarthome.sqlite COOKIE_SECURE=false .venv/bin/python -m uvicorn apps.api.main:app --env-file .venv/backend.env --port 8000
+```
+
+`http://localhost:8000/docs` adresinde Swagger sayfası açılır. Tablolar ilk açılışta oluşturulur; kayıtlar `smarthome.sqlite` dosyasında kalır. `Ctrl+C` sunucuyu durdurur. Web arayüzü için backend terminalini açık bırakıp ikinci bir terminalde 3. adıma geçin.
+
+### Docker ile: FastAPI ve PostgreSQL
+
+Aşağıdaki 1. ve 2. adımlar Compose eklentisiyle çalışan Docker gerektirir. Bu yöntemde ayrıca Python veya PostgreSQL kurmanız gerekmez.
 
 ### 1. Ortam ayarlarını hazırlayın
 
@@ -65,7 +87,7 @@ cp apps/mobile/.env.example apps/mobile/.env.local
 
 Ardından `npm run mobile` komutunu çalıştırın. Expo terminalinde Android emülatörü için `a`, iOS simülatörü için `i` tuşuna basın. Uyumlu Expo Go sürümü bulunan bir telefonda terminaldeki QR kodunu okutabilirsiniz. Web’de oluşturduğunuz hesapla giriş yaparak aynı kayıtları görebilirsiniz. Uzaktan bildirimleri fiziksel cihazda denemek için [mobil bildirim kurulumunu](docs/push.md) izleyin.
 
-### Durdurma ve yeniden başlatma
+### Docker kurulumunu durdurma ve yeniden başlatma
 
 Web ve mobil geliştirme sunucularını açık oldukları terminallerde `Ctrl+C` ile, API ve veritabanını ise `docker compose down` ile durdurun. Veriler `energy-db` biriminde saklanır. Sonraki kullanımda `docker compose up -d` ve `npm run web` yeterlidir.
 
